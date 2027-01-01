@@ -8,7 +8,8 @@ interface and Arabic zhikr text.
 - Prayer times for 8 cities, with a live countdown to the next bang
 - Tick off today's prayers and see the last seven days
 - The words of the bang, and the dua after it
-- After-prayer zhikrs with a tasbih counter
+- Zhikrs for 11 moments of the day (morning, evening, after prayer, sleep, home,
+  mosque and more), each with its source and a tasbih counter
 - Dark mode
 - Today's times stay available without internet after the first download
 

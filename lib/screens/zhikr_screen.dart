@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../models/zhikr.dart';
+import '../models/zhikr_categories.dart';
 import '../utils/format.dart';
-import '../widgets/zhikr_text.dart';
-import 'counter_screen.dart';
+import 'category_screen.dart';
 import 'tasbihat_screen.dart';
 
+// The free tasbih on top, and the categories of zhikrs under it.
 class ZhikrScreen extends StatelessWidget {
   const ZhikrScreen({super.key});
 
@@ -15,7 +15,7 @@ class ZhikrScreen extends StatelessWidget {
     return Column(
       children: [
         Card(
-          margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           elevation: 0,
           color: scheme.primaryContainer,
           child: ListTile(
@@ -29,33 +29,26 @@ class ZhikrScreen extends StatelessWidget {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.all(12),
-          child: Text(
-            'دوای نوێژ',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-        ),
         Expanded(
           child: ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            itemCount: afterPrayerZhikrs.length,
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            itemCount: zhikrCategories.length,
             itemBuilder: (context, index) {
-              final zhikr = afterPrayerZhikrs[index];
+              final category = zhikrCategories[index];
               return Card(
                 elevation: 0,
                 color: scheme.surfaceContainerLow,
                 child: ListTile(
-                  title: ZhikrText(zhikr.text),
+                  leading: Icon(category.icon, color: scheme.primary),
+                  title: Text(category.title),
                   trailing: Text(
-                    kurdishDigits('${zhikr.repeat}×'),
+                    kurdishDigits(category.zhikrs.length),
                     style: TextStyle(fontSize: 18, color: scheme.primary),
                   ),
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute<void>(
-                      builder: (context) =>
-                          CounterScreen(index: index, zhikr: zhikr),
+                      builder: (context) => CategoryScreen(category: category),
                     ),
                   ),
                 ),

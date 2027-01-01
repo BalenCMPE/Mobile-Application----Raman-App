@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:raman/main.dart';
 import 'package:raman/models/prayer.dart';
+import 'package:raman/models/zhikr_categories.dart';
 import 'package:raman/services/times_service.dart';
 import 'package:raman/utils/format.dart';
 import 'package:raman/utils/qibla.dart';
@@ -140,6 +141,8 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('زیکرەکان'));
     await t.pumpAndSettle();
+    await t.tap(find.text('زیکری دوای نوێژ'));
+    await t.pumpAndSettle();
     await t.tap(find.text('٣×'));
     await t.pumpAndSettle();
     for (var i = 0; i < 5; i++) {
@@ -155,6 +158,31 @@ void main() {
     await t.tap(find.text('سفرکردنەوە'));
     await t.pumpAndSettle();
     expect(find.text('٠ / ٣'), findsOneWidget);
+  });
+
+  test('every zhikr is saved under its own number', () {
+    final keys = [
+      for (final category in zhikrCategories)
+        for (var i = 0; i < category.zhikrs.length; i++) category.firstKey + i,
+    ];
+    expect(keys.toSet().length, keys.length);
+    // 100 to 199 belong to the free tasbih.
+    expect(keys.where((key) => key >= 100 && key < 200), isEmpty);
+  });
+
+  testWidgets('reset all clears only the counts of its category', (t) async {
+    SharedPreferences.setMockInitialValues({'count_0': 2, 'count_600': 1});
+    await t.pumpWidget(app((r) async => good()));
+    await t.pumpAndSettle();
+    await t.tap(find.text('زیکرەکان'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('زیکری دوای نوێژ'));
+    await t.pumpAndSettle();
+    await t.tap(find.byIcon(Icons.refresh));
+    await t.pumpAndSettle();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getInt('count_0'), 0);
+    expect(prefs.getInt('count_600'), 1);
   });
 
   testWidgets('choosing a city loads and remembers it', (t) async {
